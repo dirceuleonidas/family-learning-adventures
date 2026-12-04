@@ -1,0 +1,9 @@
+{
+  "name": "Family Learning Adventures",
+  "short_name": "Family Learning",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb"
+}
