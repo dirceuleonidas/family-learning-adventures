@@ -1,7 +1,289 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Learning Adventures</title><style>body{font:20px system-ui;background:#edf4ff;color:#20304a;text-align:center;margin:0}header{background:#234a91;color:white;padding:20px}main{max-width:800px;margin:24px auto;padding:24px;background:white;border-radius:20px}button{font:inherit;padding:12px 20px;margin:8px;border:0;border-radius:12px;background:#285bc0;color:white;cursor:pointer}button:disabled{opacity:.6}#board{position:relative;height:260px;background:#dff4ff;border-radius:15px}#target{position:absolute;margin:0}p{line-height:1.6}</style><header><h1>🌟 Family Learning Adventures</h1></header><main id="app"></main><script>
-const app=document.querySelector('#app');let g,s,n,t,last='',timer;const names={5:'🚛 Learning Route',3:'✈️ Sky Adventures',2:'🐱 Kitten Adventures'};const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;const button=(label,fn)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;app.append(b);return b};const screen=(title,body='')=>{app.replaceChildren();let h=document.createElement('h2');h.textContent=title;app.append(h);let p=document.createElement('p');p.textContent=body;app.append(p)};function home(){clearInterval(timer);screen('Choose your adventure');[5,3,2].forEach(x=>button(names[x]+' · Grade '+x,()=>choose(x)))}function total(){try{return Number(localStorage.getItem('correct'+g))||0}catch{return 0}}function choose(x){g=x;screen(names[g],'Total correct on this device: '+total());['Math','Reading','Geography'].forEach(y=>button(y,()=>{s=y;n=0;last='';question()}));button('Home',home)}
-const bank={Reading:{5:[['A truck stopped because its engine overheated. Why did the driver wait?','To cool the engine','To wash the truck','To buy a map'],['A driver took another road because a bridge was closed. Why?','To reach the destination','To sleep','To clean the bridge'],['Sam saved money weekly to buy a model truck. What helped him reach his goal?','Saving regularly','Spending everything','Forgetting his goal']],3:[['A pilot checked the weather before flying. Why?','To fly safely','To play soccer','To buy shoes'],['Leo practiced soccer daily and improved. What helped him?','Practice','Sleeping','Watching rain'],['A plane landed because a storm was coming. Why?','For safety','For a race','For a party']],2:[['Mia gave her kitten water because it was thirsty. What did it need?','Water','Shoes','A book'],['A cat hid under a bed during thunder. Why might it hide?','It was scared','It was cooking','It was reading'],['Lily fed her hungry kitten. How did she help?','She gave it food','She took its food','She closed a book']]},Geography:{5:[['Capital of France?','Paris','Rome','Madrid'],['Country north of the USA?','Canada','Mexico','Brazil'],['Capital of Cabo Verde?','Praia','Mindelo','Lisbon'],['Capital of Japan?','Tokyo','Seoul','Beijing']],3:[['Which continent is Brazil in?','South America','Europe','Asia'],['Where is the Eiffel Tower?','France','Japan','Canada'],['Capital of the USA?','Washington, DC','Boston','Miami']],2:[['What planet do we live on?','Earth','Mars','Venus'],['What helps us find places?','Map','Spoon','Pillow'],['Which is bigger?','Ocean','Pond','Puddle']]}};
-function math(){let a=r(2,9),b=r(2,9),q,v;if(g===2){a=r(10,50);b=r(1,9);let plus=r(0,1);q=a+(plus?' + ':' − ')+b+' = ?';v=plus?a+b:a-b}else if(g===3){let m=r(0,1);q=m?`${a} teams have ${b} players each. How many players?`:`${a*b} passengers share ${a} planes equally. How many per plane?`;v=m?a*b:b}else{let m=r(0,3);if(m<2){q=m?`${a*b} ÷ ${a} = ?`:`${a} trucks carry ${b} boxes each. Total boxes?`;v=m?b:a*b}else{a=r(500,999);b=r(100,499);q=a+(m===2?' + ':' − ')+b+' = ?';v=m===2?a+b:a-b}}let opts=new Set([v]);while(opts.size<4){let x=v+r(-8,8);if(x>=0)opts.add(x)}return [q,...opts]}
-function question(){let item;if(s==='Math')item=math();else{let list=bank[s][g].filter(x=>x[0]!==last);item=list[r(0,list.length-1)]}last=item[0];screen(s+' · '+n+' / 5 correct toward bonus',item[0]);let answer=item[1],opts=item.slice(1);for(let i=opts.length-1;i>0;i--){let j=r(0,i);[opts[i],opts[j]]=[opts[j],opts[i]]}let buttons=[];opts.forEach(x=>buttons.push(button(x,()=>{if(x!==answer){feedback.textContent='Try again!';return}buttons.forEach(b=>b.disabled=true);n++;try{localStorage.setItem('correct'+g,total()+1)}catch{}feedback.textContent='Correct! Great work!';button(n===5?'Play bonus game':'Next question',n===5?game:question)})));let feedback=document.createElement('p');feedback.setAttribute('aria-live','polite');app.append(feedback);button('Change subject',()=>choose(g))}
-function game(){screen('🎉 Bonus game','Catch as many targets as you can in 60 seconds!');let score=document.createElement('p'),board=document.createElement('div'),target=document.createElement('button');board.id='board';target.id='target';target.textContent={5:'🚛',3:'✈️',2:'🐱'}[g];app.append(score,board);board.append(target);let points=0,left=60;function update(){score.textContent=left+' seconds · '+points+' points'}function move(){target.style.left=r(0,Math.max(0,board.clientWidth-target.offsetWidth))+'px';target.style.top=r(0,Math.max(0,board.clientHeight-target.offsetHeight))+'px'}target.onclick=()=>{points++;move();update()};function end(){clearInterval(timer);n=0;question()}button('Return to learning',end);move();update();timer=setInterval(()=>{left--;update();if(left<=0)end()},1000)}home();
-</script></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Learning Adventures</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Learning">
+
+<style>
+body{font:20px system-ui;background:#edf4ff;color:#20304a;text-align:center;margin:0}
+header{background:#234a91;color:white;padding:20px}
+main{max-width:800px;margin:24px auto;padding:24px;background:white;border-radius:20px}
+button{font:inherit;padding:12px 20px;margin:8px;border:0;border-radius:12px;background:#285bc0;color:white;cursor:pointer}
+button:disabled{opacity:.6}
+#board{position:relative;height:260px;background:#dff4ff;border-radius:15px}
+#target{position:absolute;margin:0}
+p{line-height:1.6}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🌟 Family Learning Adventures</h1>
+</header>
+
+<main id="app"></main>
+
+<script>
+const app=document.querySelector('#app');
+let g,s,n,t,last='',timer;
+
+const names={
+  5:'🚛 Learning Route',
+  3:'✈️ Sky Adventures',
+  2:'🐱 Kitten Adventures'
+};
+
+const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+const button=(label,fn)=>{
+  let b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=fn;
+  app.append(b);
+  return b;
+};
+
+const screen=(title,body='')=>{
+  app.replaceChildren();
+  let h=document.createElement('h2');
+  h.textContent=title;
+  app.append(h);
+  let p=document.createElement('p');
+  p.textContent=body;
+  app.append(p);
+};
+
+function home(){
+  clearInterval(timer);
+  screen('Choose your adventure');
+  [5,3,2].forEach(x=>
+    button(names[x]+' · Grade '+x,()=>choose(x))
+  );
+}
+
+function total(){
+  try{
+    return Number(localStorage.getItem('correct'+g))||0;
+  }catch{
+    return 0;
+  }
+}
+
+function choose(x){
+  g=x;
+  screen(names[g],'Total correct on this device: '+total());
+  ['Math','Reading','Geography'].forEach(y=>
+    button(y,()=>{
+      s=y;
+      n=0;
+      last='';
+      question();
+    })
+  );
+  button('Home',home);
+}
+
+const bank={
+  Reading:{
+    5:[
+      ['A truck stopped because its engine overheated. Why did the driver wait?','To cool the engine','To wash the truck','To buy a map'],
+      ['A driver took another road because a bridge was closed. Why?','To reach the destination','To sleep','To clean the bridge'],
+      ['Sam saved money weekly to buy a model truck. What helped him reach his goal?','Saving regularly','Spending everything','Forgetting his goal']
+    ],
+    3:[
+      ['A pilot checked the weather before flying. Why?','To fly safely','To play soccer','To buy shoes'],
+      ['Leo practiced soccer daily and improved. What helped him?','Practice','Sleeping','Watching rain'],
+      ['A plane landed because a storm was coming. Why?','For safety','For a race','For a party']
+    ],
+    2:[
+      ['Mia gave her kitten water because it was thirsty. What did it need?','Water','Shoes','A book'],
+      ['A cat hid under a bed during thunder. Why might it hide?','It was scared','It was cooking','It was reading'],
+      ['Lily fed her hungry kitten. How did she help?','She gave it food','She took its food','She closed a book']
+    ]
+  },
+  Geography:{
+    5:[
+      ['Capital of France?','Paris','Rome','Madrid'],
+      ['Country north of the USA?','Canada','Mexico','Brazil'],
+      ['Capital of Cabo Verde?','Praia','Mindelo','Lisbon'],
+      ['Capital of Japan?','Tokyo','Seoul','Beijing']
+    ],
+    3:[
+      ['Which continent is Brazil in?','South America','Europe','Asia'],
+      ['Where is the Eiffel Tower?','France','Japan','Canada'],
+      ['Capital of the USA?','Washington, DC','Boston','Miami']
+    ],
+    2:[
+      ['What planet do we live on?','Earth','Mars','Venus'],
+      ['What helps us find places?','Map','Spoon','Pillow'],
+      ['Which is bigger?','Ocean','Pond','Puddle']
+    ]
+  }
+};
+
+function math(){
+  let a=r(2,9),b=r(2,9),q,v;
+
+  if(g===2){
+    a=r(10,50);
+    b=r(1,9);
+    let plus=r(0,1);
+    q=a+(plus?' + ':' − ')+b+' = ?';
+    v=plus?a+b:a-b;
+  }else if(g===3){
+    let m=r(0,1);
+    q=m
+      ?`${a} teams have ${b} players each. How many players?`
+      :`${a*b} passengers share ${a} planes equally. How many per plane?`;
+    v=m?a*b:b;
+  }else{
+    let m=r(0,3);
+    if(m<2){
+      q=m
+        ?`${a*b} ÷ ${a} = ?`
+        :`${a} trucks carry ${b} boxes each. Total boxes?`;
+      v=m?b:a*b;
+    }else{
+      a=r(500,999);
+      b=r(100,499);
+      q=a+(m===2?' + ':' − ')+b+' = ?';
+      v=m===2?a+b:a-b;
+    }
+  }
+
+  let opts=new Set([v]);
+
+  while(opts.size<4){
+    let x=v+r(-8,8);
+    if(x>=0)opts.add(x);
+  }
+
+  return [q,...opts];
+}
+
+function question(){
+  let item;
+
+  if(s==='Math'){
+    item=math();
+  }else{
+    let list=bank[s][g].filter(x=>x[0]!==last);
+    item=list[r(0,list.length-1)];
+  }
+
+  last=item[0];
+  screen(s+' · '+n+' / 5 correct toward bonus',item[0]);
+
+  let answer=item[1],opts=item.slice(1);
+
+  for(let i=opts.length-1;i>0;i--){
+    let j=r(0,i);
+    [opts[i],opts[j]]=[opts[j],opts[i]];
+  }
+
+  let buttons=[];
+
+  opts.forEach(x=>buttons.push(button(x,()=>{
+    if(x!==answer){
+      feedback.textContent='Try again!';
+      return;
+    }
+
+    buttons.forEach(b=>b.disabled=true);
+    n++;
+
+    try{
+      localStorage.setItem('correct'+g,total()+1);
+    }catch{}
+
+    feedback.textContent='Correct! Great work!';
+
+    button(
+      n===5?'Play bonus game':'Next question',
+      n===5?game:question
+    );
+  })));
+
+  let feedback=document.createElement('p');
+  feedback.setAttribute('aria-live','polite');
+  app.append(feedback);
+
+  button('Change subject',()=>choose(g));
+}
+
+function game(){
+  screen(
+    '🎉 Bonus game',
+    'Catch as many targets as you can in 60 seconds!'
+  );
+
+  let score=document.createElement('p');
+  let board=document.createElement('div');
+  let target=document.createElement('button');
+
+  board.id='board';
+  target.id='target';
+  target.textContent={5:'🚛',3:'✈️',2:'🐱'}[g];
+
+  app.append(score,board);
+  board.append(target);
+
+  let points=0,left=60;
+
+  function update(){
+    score.textContent=left+' seconds · '+points+' points';
+  }
+
+  function move(){
+    target.style.left=r(
+      0,Math.max(0,board.clientWidth-target.offsetWidth)
+    )+'px';
+
+    target.style.top=r(
+      0,Math.max(0,board.clientHeight-target.offsetHeight)
+    )+'px';
+  }
+
+  target.onclick=()=>{
+    points++;
+    move();
+    update();
+  };
+
+  function end(){
+    clearInterval(timer);
+    n=0;
+    question();
+  }
+
+  button('Return to learning',end);
+
+  move();
+  update();
+
+  timer=setInterval(()=>{
+    left--;
+    update();
+    if(left<=0)end();
+  },1000);
+}
+
+home();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(error=>console.error('Service worker:',error));
+  });
+}
+</script>
+
+</body>
+</html>
