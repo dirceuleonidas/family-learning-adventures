@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#2563eb"/>
+  <path d="M256 210 Q180 160 80 190
+           V380 Q180 350 256 400
+           Q332 350 432 380
+           V190 Q332 160 256 210Z"
+        fill="white"/>
+  <path d="M256 210 V400"
+        stroke="#93c5fd" stroke-width="8"/>
+  <g fill="#facc15">
+    <path id="star"
+          d="M256 55 L268 85 L300 87
+             L275 108 L283 140 L256 122
+             L229 140 L237 108 L212 87
+             L244 85Z"/>
+    <use href="#star" transform="translate(-125 30)"/>
+    <use href="#star" transform="translate(125 30)"/>
+  </g>
+</svg>
